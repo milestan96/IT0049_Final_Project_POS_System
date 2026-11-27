@@ -14,12 +14,12 @@ class CustomerController extends Controller
     {
         $customers = Customer::query()->orderBy('full_name')->paginate(10);
 
-        return view('customers.index', compact('customers'));
+        return view('pages.main.customers', compact('customers'));
     }
 
     public function create(): View
     {
-        return view('customers.create');
+        return view('pages.customers.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -31,7 +31,7 @@ class CustomerController extends Controller
 
     public function edit(Customer $customer): View
     {
-        return view('customers.edit', compact('customer'));
+        return view('pages.customers.edit', compact('customer'));
     }
 
     public function update(Request $request, Customer $customer): RedirectResponse

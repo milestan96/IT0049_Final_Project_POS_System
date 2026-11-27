@@ -15,21 +15,20 @@ class StaffController extends Controller
     {
         $staff = User::query()->orderBy('full_name')->paginate(10);
 
-        return view('staff.index', compact('staff'));
+        return view('pages.main.users', compact('staff'));
     }
 
     public function create(): View
     {
-        return view('staff.create');
+        return view('pages.users.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->rules());
-        $validated['name'] = $validated['full_name'];
 
-        if ($request->hasFile('avatar')) {
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        if ($request->hasFile('profile')) {
+            $validated['profile'] = $request->file('profile')->store('avatars', 'public');
         }
 
         User::create($validated);
@@ -39,24 +38,23 @@ class StaffController extends Controller
 
     public function edit(User $staff): View
     {
-        return view('staff.edit', compact('staff'));
+        return view('pages.users.edit', compact('staff'));
     }
 
     public function update(Request $request, User $staff): RedirectResponse
     {
         $validated = $request->validate($this->rules($staff));
-        $validated['name'] = $validated['full_name'];
 
         if (empty($validated['password'])) {
             unset($validated['password']);
         }
 
-        if ($request->hasFile('avatar')) {
-            if ($staff->avatar) {
-                Storage::disk('public')->delete($staff->avatar);
+        if ($request->hasFile('profile')) {
+            if ($staff->profile) {
+                Storage::disk('public')->delete($staff->profile);
             }
 
-            $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
+            $validated['profile'] = $request->file('profile')->store('avatars', 'public');
         }
 
         $staff->update($validated);
@@ -67,19 +65,20 @@ class StaffController extends Controller
     public function destroy(User $staff): RedirectResponse
     {
         if ($staff->is(auth()->user())) {
-            return back()->with('error', 'You cannot archive your own account.');
+            return back()->with('error', 'You cannot delete your own account.');
         }
 
-        $staff->update(['is_active' => false]);
+        if ($staff->sales()->exists()) {
+            return back()->with('error', 'This staff member has sales history and cannot be deleted.');
+        }
 
-        return redirect()->route('staff.index')->with('success', 'Staff account archived.');
-    }
+        $staff->delete();
 
-    public function restore(User $staff): RedirectResponse
-    {
-        $staff->update(['is_active' => true]);
+        if ($staff->profile) {
+            Storage::disk('public')->delete($staff->profile);
+        }
 
-        return redirect()->route('staff.index')->with('success', 'Staff account restored.');
+        return redirect()->route('staff.index')->with('success', 'Staff account deleted.');
     }
 
     private function rules(?User $staff = null): array
@@ -87,10 +86,9 @@ class StaffController extends Controller
         return [
             'username' => ['required', 'string', 'max:50', Rule::unique('users')->ignore($staff)],
             'full_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($staff)],
             'password' => [$staff ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in(['admin', 'cashier'])],
-            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
+            'profile' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ];
     }
 }

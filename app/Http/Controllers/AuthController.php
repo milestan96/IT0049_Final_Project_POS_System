@@ -11,7 +11,7 @@ class AuthController extends Controller
 {
     public function create(): View
     {
-        return view('auth.login');
+        return view('pages.auth.auth_login');
     }
 
     public function store(Request $request): RedirectResponse
@@ -21,9 +21,9 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials + ['is_active' => true], $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials)) {
             return back()
-                ->withErrors(['username' => 'The username or password is incorrect, or this account is inactive.'])
+                ->withErrors(['username' => 'The username or password is incorrect.'])
                 ->onlyInput('username');
         }
 

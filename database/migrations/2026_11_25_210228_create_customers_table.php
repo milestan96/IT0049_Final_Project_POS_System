@@ -7,15 +7,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    public function shouldRun(): bool
+    {
+        return ! Schema::hasTable('customers');
+    }
+
     public function up(): void
     {
         Schema::create('customers', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->nullable()->unique();
-            $table->string('phone')->nullable();
-            $table->text('address')->nullable();
-            $table->timestamps();
+            $table->integer('id', autoIncrement: true);
+            $table->string('full_name', 100);
+            $table->string('email', 100);
+            $table->string('phone', 20)->nullable();
+            $table->dateTime('created_at');
         });
     }
 

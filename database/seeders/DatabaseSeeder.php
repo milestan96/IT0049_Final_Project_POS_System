@@ -17,24 +17,20 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $username = (string) config('pos.admin_username');
-        $email = (string) config('pos.admin_email');
         $password = (string) config('pos.admin_password');
 
-        if ($username === '' || $email === '' || strlen($password) < 12 || $password === 'ChangeThisBeforeSeeding!') {
+        if ($username === '' || strlen($password) < 12 || $password === 'ChangeThisBeforeSeeding!') {
             throw new RuntimeException(
-                'Set POS_ADMIN_USERNAME, POS_ADMIN_EMAIL, and a unique POS_ADMIN_PASSWORD (at least 12 characters) before seeding.'
+                'Set POS_ADMIN_USERNAME and a unique POS_ADMIN_PASSWORD (at least 12 characters) before seeding.'
             );
         }
 
         User::firstOrCreate(
             ['username' => $username],
             [
-                'name' => 'POS Administrator',
                 'full_name' => 'POS Administrator',
-                'email' => $email,
                 'password' => $password,
-                'role' => 'admin',
-                'is_active' => true,
+                'role' => User::ROLE_ADMIN,
             ]
         );
     }

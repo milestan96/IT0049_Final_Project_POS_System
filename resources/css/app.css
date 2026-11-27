@@ -2,8 +2,365 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Montserrat', sans-serif;
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+}
+
+@layer components {
+    .card {
+        @apply grid w-full rounded-lg border bg-white px-3 py-2;
+        border-color: var(--card-border-color);
+    }
+
+    .card-divider {
+        border-color: var(--card-border-color);
+    }
+
+    .about-content {
+        @apply mx-auto mt-4 flex max-w-3xl flex-col items-center gap-3 px-1 text-center sm:px-4;
+    }
+
+    .sales-card-fields {
+        @apply grid min-w-0 gap-3;
+    }
+
+    .sales-card-fields>div {
+        @apply min-w-0;
+    }
+
+    .sales-card details>summary {
+        @apply absolute inset-x-0 bottom-0 flex min-h-9 items-center gap-2 bg-white;
+        list-style: none;
+    }
+
+    .sales-card details>summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .sales-card details[open] .sales-details-icon {
+        transform: rotate(180deg);
+    }
+
+    .feedback-failed {
+        @apply bg-red-50 text-red-800;
+    }
+
+    .feedback-warning {
+        @apply bg-yellow-50 text-yellow-800;
+    }
+
+    .feedback-success {
+        @apply bg-green-50 text-green-800;
+    }
+
+    .headers {
+        @apply grid gap-x-2;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .customer_user-page {
+        @apply text-black;
+    }
+
+    .customer_user-page .muted,
+    .sales-card .muted,
+    .table-wrap .muted {
+        @apply text-black;
+    }
+
+    .sales-card {
+        @apply text-black;
+    }
+
+    .quick_action-btn {
+        @apply flex items-center gap-2 bg-slate-800 text-sm text-white;
+    }
+
+    .home-quick-actions {
+        @apply grid grid-cols-2 gap-2 md:flex md:flex-wrap;
+    }
+
+    .animation_link-btn a {
+        @apply rounded-lg duration-100 hover:scale-105 hover:bg-slate-700;
+    }
+
+    .icon-action {
+        @apply inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-black transition hover:bg-slate-300 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700;
+    }
+
+    .icon-action-danger {
+        @apply text-red-700 hover:bg-red-50 hover:text-red-900;
+    }
+
+    .record-cards .icon-action {
+        @apply w-6 xl:w-8;
+    }
+
+    .button {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-slate-700 px-4 py-3 font-bold text-white uppercase transition-colors hover:bg-slate-600;
+    }
+
+    .button.secondary {
+        @apply bg-slate-100 text-slate-700 hover:bg-slate-200;
+    }
+
+    .button.danger {
+        @apply bg-red-700 text-white hover:bg-red-600;
+    }
+
+    .button.small {
+        @apply px-2 py-1 text-sm;
+    }
+
+    .form-card {
+        @apply mx-auto mt-3 max-w-2xl p-4;
+    }
+
+    .form-grid {
+        @apply grid gap-3;
+    }
+
+    .field {
+        @apply grid min-w-0 items-center gap-2;
+    }
+
+    .field label {
+        @apply text-base;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+        @apply min-w-0 w-full rounded-sm border border-neutral-500 bg-white p-2 focus:outline-2 focus:outline-offset-2 focus:outline-slate-500;
+    }
+
+    .field input[aria-invalid='true'],
+    .field select[aria-invalid='true'] {
+        @apply border-red-600 bg-red-50;
+    }
+
+    .field input[type='file'] {
+        @apply text-sm file:mr-2 file:rounded-sm file:border-0 file:bg-slate-100 file:px-2 file:py-1;
+    }
+
+    .field>.field-error,
+    .field>.muted,
+    .field>img {
+        @apply sm:col-start-2;
+    }
+
+    .field-error {
+        @apply text-sm text-red-700;
+    }
+
+    .muted {
+        @apply text-slate-600;
+    }
+
+    .actions {
+        @apply mt-4 flex flex-wrap items-center gap-2;
+    }
+
+    .actions .button {
+        @apply grow;
+    }
+
+    .pagination {
+        @apply col-span-full mt-3;
+    }
+
+    .table-wrap {
+        @apply mt-3 overflow-x-auto rounded-lg border bg-white text-black;
+        border-color: var(--card-border-color);
+    }
+
+    .table-wrap table {
+        @apply w-full min-w-190 border-collapse text-left;
+    }
+
+    .table-wrap th {
+        @apply border-b px-3 py-2 font-semibold;
+        border-color: var(--card-border-color);
+    }
+
+    .table-wrap td {
+        @apply border-b px-3 py-2 align-middle;
+        border-color: var(--card-border-color);
+    }
+
+    .table-wrap tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .stack {
+        @apply grid gap-3;
+    }
+}
+
+:root {
+    --card-border-color: rgb(0 0 0 / 14%);
+}
+
+body[data-card-borders='none'] {
+    --card-border-color: transparent;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+}
+
+h1 {
+    font-size: 40px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+p {
+    font-size: 19px;
+}
+
+h2 {
+    font-size: 35px;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 26px;
+    font-weight: 500;
+}
+
+h4 {
+    font-size: 24px;
+    font-weight: 500;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.auth-login-title {
+    font-size: clamp(1.75rem, 3.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.headers h1 {
+    font-size: clamp(1.5rem, 7.5vw, 40px);
+    font-weight: 700;
+    overflow-wrap: normal;
+}
+
+.headers p {
+    font-size: clamp(0.875rem, 4vw, 1rem);
+}
+
+.about-brand {
+    font-size: clamp(1.5rem, 5vw, 2.1875rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.about-copy {
+    max-width: 65ch;
+    font-size: clamp(1rem, 1vw + 0.75rem, 1.1875rem);
+    line-height: 1.7;
+    letter-spacing: normal;
+}
+
+.about-member-name {
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    line-height: 1.4;
+}
+
+.sidebar-brand {
+    font-size: clamp(1.5rem, 7vw, 35px);
+}
+
+.sidebar-links>a {
+    font-size: clamp(0.875rem, 3.75vw, 1rem);
+}
+
+.sidebar-account,
+.sidebar-account-link {
+    gap: clamp(0.25rem, 1.25vw, 0.5rem);
+}
+
+.sidebar-avatar {
+    width: clamp(1.5rem, 8vw, 2.25rem);
+    height: clamp(1.5rem, 8vw, 2.25rem);
+}
+
+.sidebar-account-name {
+    font-size: clamp(0.75rem, 2.8vw, 0.875rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-account-role {
+    font-size: clamp(0.625rem, 2.4vw, 0.75rem);
+    line-height: 1.4;
+}
+
+.sales-card-fields dt {
+    font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+    color: #000;
+}
+
+.sales-card-fields dd {
+    overflow-wrap: anywhere;
+    font-size: clamp(1rem, 2vw, 1.1875rem);
+    line-height: 1.5;
+}
+
+.sales-card-fields .sale-product-name {
+    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    font-weight: 500;
+}
+
+@media (min-width: 640px) {
+    .field {
+        grid-template-columns: 30% minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .record-cards[data-independent-layout='true'] {
+        position: relative;
+        display: block;
+    }
+
+    .record-cards[data-independent-layout='true']>[data-record-card] {
+        position: absolute;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+    .sales-cards[data-independent-layout='true'] {
+        position: relative;
+        display: block;
+    }
+
+    .sales-cards[data-independent-layout='true']>.sales-card {
+        position: absolute;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #main-nav,
+    #ui-backdrop-nav {
+        transition: none;
+    }
+
+    .animation_link-btn a {
+        transition: none;
+    }
 }

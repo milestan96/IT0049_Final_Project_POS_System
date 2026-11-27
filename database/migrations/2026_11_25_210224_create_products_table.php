@@ -7,18 +7,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    public function shouldRun(): bool
+    {
+        return ! Schema::hasTable('products');
+    }
+
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('sku')->unique();
-            $table->string('category');
-            $table->text('description')->nullable();
+            $table->integer('id', autoIncrement: true);
+            $table->string('name', 100);
             $table->decimal('price', 10, 2);
-            $table->integer('stock')->default(0);
+            $table->integer('stock_quantity')->default(0);
             $table->string('image')->nullable();
-            $table->timestamps();
+            $table->dateTime('created_at');
         });
     }
 

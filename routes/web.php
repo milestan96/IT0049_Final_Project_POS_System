@@ -1,16 +1,13 @@
 
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StaffController;
-
-Route::get('/', function () {
-    return redirect()->route(auth()->check() ? 'products.index' : 'login');
-});
+use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
@@ -18,14 +15,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::view('/about', 'pages.main.about')->name('about');
+
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
     Route::resource('products', ProductController::class)->except(['show']);
-    Route::patch('/products/{product}/restore', [ProductController::class, 'restore'])->name('products.restore');
 
     Route::resource('customers', CustomerController::class)->except(['show']);
     Route::resource('staff', StaffController::class)->except(['show'])->parameters(['staff' => 'staff']);
-    Route::patch('/staff/{staff}/restore', [StaffController::class, 'restore'])->name('staff.restore');
 
     Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/sales/create', [SaleController::class, 'create'])->name('sales.create');

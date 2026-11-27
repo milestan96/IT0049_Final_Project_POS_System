@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -10,33 +11,35 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const UPDATED_AT = null;
+
+    public const ROLE_ADMIN = 'Admin';
+
+    public const ROLE_USER = 'User';
+
+    protected $rememberTokenName = '';
+
     protected $fillable = [
-        'name',
         'full_name',
         'username',
-        'email',
         'password',
-        'avatar',
+        'profile',
         'role',
-        'is_active',
     ];
 
     protected $hidden = [
         'password',
-        'remember_token',
     ];
 
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_active' => 'boolean',
         ];
     }
 
-    public function sales()
+    public function sales(): HasMany
     {
-        return $this->hasMany(Sale::class);
+        return $this->hasMany(Sale::class, 'sold_by');
     }
 }

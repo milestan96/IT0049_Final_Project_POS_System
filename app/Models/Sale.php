@@ -3,41 +3,40 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Sale extends Model
 {
+    public const UPDATED_AT = null;
+
     protected $fillable = [
-        'transaction_number',
         'product_id',
         'customer_id',
-        'user_id',
+        'sold_by',
         'quantity',
-        'unit_price',
-        'subtotal',
-        'discount',
-        'total',
-        'payment_method',
-        'amount_paid',
-        'change_amount',
-        'sold_at'
+        'total_price',
     ];
 
-    protected $casts = [
-        'sold_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'quantity' => 'integer',
+            'total_price' => 'decimal:2',
+        ];
+    }
 
-    public function product()
+    public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
-    public function customer()
+    public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'sold_by');
     }
 }

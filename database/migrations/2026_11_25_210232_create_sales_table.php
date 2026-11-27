@@ -7,39 +7,25 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    public function shouldRun(): bool
+    {
+        return ! Schema::hasTable('sales');
+    }
+
     public function up(): void
     {
         Schema::create('sales', function (Blueprint $table) {
-            $table->id();
-
-            $table->string('transaction_number')->unique();
-
-            $table->foreignId('product_id')
-                ->constrained('products')
-                ->restrictOnDelete();
-
-            $table->foreignId('customer_id')
-                ->nullable()
-                ->constrained('customers')
-                ->nullOnDelete();
-
-            $table->foreignId('user_id')
-                ->constrained('users')
-                ->restrictOnDelete();
-
+            $table->integer('id', autoIncrement: true);
+            $table->integer('product_id');
+            $table->integer('customer_id')->nullable();
+            $table->integer('sold_by');
             $table->integer('quantity');
-            $table->decimal('unit_price', 10, 2);
-            $table->decimal('subtotal', 10, 2);
-            $table->decimal('discount', 10, 2)->default(0);
-            $table->decimal('total', 10, 2);
+            $table->decimal('total_price', 10, 2);
+            $table->dateTime('created_at');
 
-            $table->string('payment_method');
-            $table->decimal('amount_paid', 10, 2);
-            $table->decimal('change_amount', 10, 2)->default(0);
-
-            $table->timestamp('sold_at')->useCurrent();
-
-            $table->timestamps();
+            $table->foreign('product_id')->references('id')->on('products')->restrictOnDelete();
+            $table->foreign('customer_id')->references('id')->on('customers')->restrictOnDelete();
+            $table->foreign('sold_by')->references('id')->on('users')->restrictOnDelete();
         });
     }
 

@@ -6,7 +6,6 @@ use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -15,12 +14,12 @@ class ProductController extends Controller
     {
         $products = Product::query()->orderBy('name')->paginate(10);
 
-        return view('products.index', compact('products'));
+        return view('pages.main.products', compact('products'));
     }
 
     public function create(): View
     {
-        return view('products.create');
+        return view('pages.products.create');
     }
 
     public function store(Request $request): RedirectResponse
@@ -39,12 +38,12 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return view('products.edit', compact('product'));
+        return view('pages.products.edit', compact('product'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
-        $validated = $request->validate($this->rules($product));
+        $validated = $request->validate($this->rules());
 
         if ($request->hasFile('image')) {
             if ($product->image) {
@@ -62,28 +61,25 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
-        $product->update(['is_active' => false]);
+        if ($product->sales()->exists()) {
+            return back()->with('error', 'This product has sales history and cannot be deleted.');
+        }
 
-        return redirect()->route('products.index')
-            ->with('success', 'Product archived. Its sales history has been preserved.');
+        $product->delete();
+
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+
+        return redirect()->route('products.index')->with('success', 'Product deleted.');
     }
 
-    public function restore(Product $product): RedirectResponse
-    {
-        $product->update(['is_active' => true]);
-
-        return redirect()->route('products.index')->with('success', 'Product restored.');
-    }
-
-    private function rules(?Product $product = null): array
+    private function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'sku' => ['required', 'string', 'max:255', Rule::unique('products')->ignore($product)],
-            'category' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'stock' => ['required', 'integer', 'min:0'],
+            'stock_quantity' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ];
     }
