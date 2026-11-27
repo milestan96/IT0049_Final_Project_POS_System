@@ -18,8 +18,8 @@
                 ['name' => 'Ardon Reyes', 'email' => 'arreyes@fit.edu.ph'],
                 ['name' => 'Miles Tan', 'email' => 'mptan@fit.edu.ph'],
             ] as $member)
-                <article class="card min-w-0 p-5 sm:p-6 lg:max-w-64 lg:flex-1 lg:basis-0" data-record-card>
-                    <div class="card-divider aspect-square overflow-hidden rounded-full border bg-[#d9dce1]">
+                <article class="card min-w-0 p-5 sm:p-6 lg:flex-1 lg:basis-0" data-record-card>
+                    <div class="card-divider aspect-square overflow-hidden rounded-full border bg-[#d9dce1] lg:mx-auto lg:w-full lg:max-w-52">
                         <img src="{{ asset('img/default-profile.jpg') }}" alt="{{ $member['name'] }} profile" class="h-full w-full object-cover">
                     </div>
                     <div class="mt-2 min-w-0 text-center">
