@@ -60,20 +60,21 @@ if (sidebar && openNavigation && closeNavigation && navigationBackdrop) {
     updateNavigation();
 }
 
-document.querySelector('[data-validation-summary]')?.focus();
+(document.querySelector('[data-validation-summary]') ?? document.querySelector('[aria-invalid="true"]'))?.focus();
 
 for (const input of document.querySelectorAll('[data-image-input]')) {
     const preview = document.getElementById(input.dataset.imageTarget);
     if (!preview) continue;
     const originalSource = preview.getAttribute('src');
     const originalHidden = preview.hidden;
+    const acceptedTypes = input.accept.split(',').map((type) => type.trim());
     let previewUrl;
 
     input.addEventListener('change', () => {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         previewUrl = null;
         const file = input.files[0];
-        if (file && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 2 * 1024 * 1024) {
+        if (file && acceptedTypes.includes(file.type) && file.size <= 2 * 1024 * 1024) {
             previewUrl = URL.createObjectURL(file);
             preview.src = previewUrl;
             preview.hidden = false;

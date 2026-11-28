@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @fonts('montserrat')
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>{{ config('app.name', 'CORP') }} - @yield('title', 'Log In')</title>
 </head>
 <body class="bg-white text-black">

@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class StaffController extends Controller
@@ -25,7 +24,7 @@ class StaffController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
+        $validated = $this->validationForInsertAndUpdate($request->all());
 
         if ($request->hasFile('profile')) {
             $validated['profile'] = $request->file('profile')->store('avatars', 'public');
@@ -43,7 +42,7 @@ class StaffController extends Controller
 
     public function update(Request $request, User $staff): RedirectResponse
     {
-        $validated = $request->validate($this->rules($staff));
+        $validated = $this->validationForInsertAndUpdate($request->all(), $staff->id);
 
         if (empty($validated['password'])) {
             unset($validated['password']);
@@ -79,16 +78,5 @@ class StaffController extends Controller
         }
 
         return redirect()->route('staff.index')->with('success', 'Staff account deleted.');
-    }
-
-    private function rules(?User $staff = null): array
-    {
-        return [
-            'username' => ['required', 'string', 'max:50', Rule::unique('users')->ignore($staff)],
-            'full_name' => ['required', 'string', 'max:100'],
-            'password' => [$staff ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
-            'profile' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
-        ];
     }
 }

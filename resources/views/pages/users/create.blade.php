@@ -3,6 +3,6 @@
 @section('description', 'Enter user account details.')
 @section('content')
     @include('component.header', ['backUrl' => route('staff.index'), 'backLabel' => 'Back to users'])
-    @include('component.feedback')
+    @include('component.feedback', ['showValidation' => false])
     @include('pages.users._form')
 @endsection

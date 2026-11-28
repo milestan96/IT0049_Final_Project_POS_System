@@ -9,7 +9,7 @@
     @if($products->isEmpty())
         <div class="card grid justify-items-start gap-4 py-10"><h2>Nothing to sell yet</h2><p class="muted">No products with stock are available to sell.</p><a class="button" href="{{ route('products.create') }}">Add a product</a></div>
     @else
-        <form class="card form-card p-5 sm:p-6" method="POST" action="{{ route('sales.store') }}">
+        <form class="card form-card p-5 sm:p-6" method="POST" action="{{ route('sales.store') }}" novalidate>
             @csrf
             <div class="mb-6 border-b border-slate-200 pb-4"><h2 class="text-xl">Sale details</h2><p class="muted mt-1">Customer details are optional for walk-in purchases.</p></div>
             <div class="form-grid">

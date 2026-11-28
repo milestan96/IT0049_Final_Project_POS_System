@@ -24,7 +24,7 @@ class ProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
+        $validated = $this->validationForInsertAndUpdate($request->all());
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
@@ -43,7 +43,7 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product): RedirectResponse
     {
-        $validated = $request->validate($this->rules());
+        $validated = $this->validationForInsertAndUpdate($request->all(), $product->id);
 
         if ($request->hasFile('image')) {
             if ($product->image) {
@@ -72,15 +72,5 @@ class ProductController extends Controller
         }
 
         return redirect()->route('products.index')->with('success', 'Product deleted.');
-    }
-
-    private function rules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
-            'stock_quantity' => ['required', 'integer', 'min:0', 'max:2147483647'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
-        ];
     }
 }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -24,7 +23,7 @@ class CustomerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Customer::create($request->validate($this->rules()));
+        Customer::create($this->validationForInsertAndUpdate($request->all()));
 
         return redirect()->route('customers.index')->with('success', 'Customer added.');
     }
@@ -36,7 +35,7 @@ class CustomerController extends Controller
 
     public function update(Request $request, Customer $customer): RedirectResponse
     {
-        $customer->update($request->validate($this->rules($customer)));
+        $customer->update($this->validationForInsertAndUpdate($request->all(), $customer->id));
 
         return redirect()->route('customers.index')->with('success', 'Customer updated.');
     }
@@ -50,14 +49,5 @@ class CustomerController extends Controller
         $customer->delete();
 
         return redirect()->route('customers.index')->with('success', 'Customer deleted.');
-    }
-
-    private function rules(?Customer $customer = null): array
-    {
-        return [
-            'full_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:100', Rule::unique('customers')->ignore($customer)],
-            'phone' => ['nullable', 'string', 'max:20'],
-        ];
     }
 }

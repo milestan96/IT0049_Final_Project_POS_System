@@ -57,7 +57,7 @@ class PosWorkflowTest extends TestCase
         }
     }
 
-    public function test_invalid_customer_input_shows_summary_and_field_errors_and_keeps_entered_values(): void
+    public function test_invalid_customer_input_shows_only_field_errors_and_keeps_entered_values(): void
     {
         $this->actingAs(User::factory()->create());
         $message = 'The email field must be a valid email address.';
@@ -66,20 +66,23 @@ class PosWorkflowTest extends TestCase
             ->post(route('customers.store'), [
                 'full_name' => 'Avery Saved',
                 'email' => 'not-an-email',
+                'phone' => '0912345678',
             ])
             ->assertRedirect(route('customers.create'))
             ->assertSessionHasErrors(['email' => $message])
             ->assertSessionHasInput('full_name', 'Avery Saved')
             ->assertSessionHasInput('email', 'not-an-email');
 
-        $this->withCookie(config('session.cookie'), session()->getId())
+        $response = $this->withCookie(config('session.cookie'), session()->getId())
             ->get(route('customers.create'))
             ->assertOk()
-            ->assertSeeTextInOrder([$message, $message])
+            ->assertSeeText($message)
+            ->assertDontSee('data-validation-summary', false)
             ->assertSee('id="email-error"', false)
             ->assertSee('aria-invalid="true"', false)
             ->assertSee('value="Avery Saved"', false)
             ->assertSee('value="not-an-email"', false);
+        $this->assertSame(1, substr_count($response->getContent(), $message));
         $this->assertDatabaseCount('customers', 0);
     }
 
@@ -97,7 +100,7 @@ class PosWorkflowTest extends TestCase
         $this->post(route('login.store'), [
             'username' => 'cashier',
             'password' => 'password',
-        ])->assertRedirect(route('products.index'));
+        ])->assertRedirect(route('home'));
 
         $this->post(route('sales.store'), [
             'product_id' => $product->id,
@@ -302,14 +305,14 @@ class PosWorkflowTest extends TestCase
         $this->post(route('customers.store'), [
             'full_name' => 'Jamie Customer',
             'email' => 'jamie@example.test',
-            'phone' => '555-0100',
+            'phone' => '0912345678',
         ])->assertRedirect(route('customers.index'));
 
         $customer = Customer::query()->where('email', 'jamie@example.test')->firstOrFail();
         $this->put(route('customers.update', $customer), [
             'full_name' => 'Jamie Updated',
             'email' => 'jamie@example.test',
-            'phone' => '555-0101',
+            'phone' => '0912345679',
         ])->assertRedirect(route('customers.index'));
         $this->assertSame('Jamie Updated', $customer->fresh()->full_name);
         $this->delete(route('customers.destroy', $customer))->assertRedirect(route('customers.index'));
@@ -331,10 +334,10 @@ class PosWorkflowTest extends TestCase
         $this->put(route('staff.update', $newStaff), [
             'username' => 'new-cashier',
             'full_name' => 'Updated Cashier',
-            'role' => 'Admin',
+            'role' => 'User',
         ])->assertRedirect(route('staff.index'));
         $this->assertSame('Updated Cashier', $newStaff->fresh()->full_name);
-        $this->assertSame('Admin', $newStaff->fresh()->role);
+        $this->assertSame('User', $newStaff->fresh()->role);
         $this->assertTrue(Hash::check('secret-password', $newStaff->fresh()->password));
         $this->delete(route('staff.destroy', $newStaff))->assertRedirect(route('staff.index'));
         $this->assertModelMissing($newStaff);
@@ -512,18 +515,19 @@ class PosWorkflowTest extends TestCase
             'username' => 'minimal-schema',
             'password' => 'password',
             'remember' => '1',
-        ])->assertRedirect(route('products.index'))->assertSessionHasNoErrors();
+        ])->assertRedirect(route('home'))->assertSessionHasNoErrors();
 
         $this->post(route('customers.store'), [
             'full_name' => 'Minimal Customer',
             'email' => 'minimal@example.test',
+            'phone' => '0912345678',
         ])->assertRedirect(route('customers.index'))->assertSessionHasNoErrors();
         $customer = Customer::query()->where('email', 'minimal@example.test')->firstOrFail();
 
         $this->put(route('customers.update', $customer), [
             'full_name' => 'Updated Minimal Customer',
             'email' => 'minimal@example.test',
-            'phone' => '555-0102',
+            'phone' => '0912345679',
         ])->assertRedirect(route('customers.index'))->assertSessionHasNoErrors();
 
         $this->post(route('products.store'), [
@@ -551,7 +555,7 @@ class PosWorkflowTest extends TestCase
         $this->put(route('staff.update', $newStaff), [
             'username' => 'minimal-new-staff',
             'full_name' => 'Updated Minimal Staff',
-            'role' => 'Admin',
+            'role' => 'User',
         ])->assertRedirect(route('staff.index'))->assertSessionHasNoErrors();
 
         $this->post(route('sales.store'), [
